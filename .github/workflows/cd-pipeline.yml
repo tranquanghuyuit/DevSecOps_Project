@@ -1,0 +1,35 @@
+name: CD - Deploy to Kubernetes
+
+on:
+  workflow_run:
+    workflows: ["CI - Build, Test, and Scan"]
+    types:
+      - completed
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # This job only runs if the CI workflow was successful
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Kubeconfig
+        uses: azure/k8s-set-context@v3
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }} # Secret containing the kubeconfig file content
+
+      - name: Deploy to Kubernetes
+        run: |
+          # Apply the deployment manifest to update the application
+          kubectl apply -f kubernetes/deployment.yml
+
+      - name: Verify deployment
+        run: |
+          # Wait for the deployment to complete and check its status
+          kubectl rollout status deployment/devsecops-app-deployment
