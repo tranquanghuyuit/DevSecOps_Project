@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: devsecops-app
-        image: ${{ secrets.DOCKERHUB_USERNAME }}/devsecops-app:latest # This will be replaced by the pipeline
+        image: ${{ secrets.DOCKERHUB_USERNAME }}/devsecops-app:latest 
         ports:
         - containerPort: 5000
 ---

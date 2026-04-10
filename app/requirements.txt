@@ -1,6 +1,7 @@
 Flask
 pytest
 gunicorn
+prometheus-flask-exporter
 # Pinning dependencies to fix vulnerabilities found by Trivy
 jaraco.context>=6.1.0
 wheel>=0.46.2

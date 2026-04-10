@@ -1,3 +1,18 @@
+Kiến thức hệ thống cơ bản : Mối quan hệ giữa các đơn vị trong Ops 
+==========================================================================================
+|       KUBERNETES CLUSTER (Khu Công Nghiệp)- MoMo đc triển khai ở Cluster này           |
+|========================================================================================|
+|                                                                                        |
+|  __________________________          __________________________          __________________________  
+| |       NODE 1             |        |       NODE 2             |        |       NODE 3             | 
+| |__________________________|        |__________________________|        |__________________________| 
+| |                          |        |                          |        |                          | 
+| | [ Pod: Thanh toán #1 ]   |        | [ Pod: Thanh toán #2 ]   |        | [ Pod: Nạp tiền #2 ]     | 
+| | [ Pod: Nạp tiền #1 ]     |        | [ Pod: Database ]        |        | [ Pod: Quét mã độc ]     | 
+| |__________________________|        |__________________________|        |__________________________| 
+|                                                                                        |
+==========================================================================================
+
 # Kế hoạch triển khai chi tiết Đồ án kết hợp: DevSecOps và Bảo mật Microservices (CWPP)
 
 Đây là kế hoạch triển khai tích hợp hai đề tài: "Xây dựng quy trình DevSecOps" và "Bảo mật trong môi trường Microservices – Cloud Workload Protection".
@@ -111,3 +126,75 @@ Chúng ta giữ nguyên hai giai đoạn đầu tiên như kế hoạch cũ. M�
     *   **Kết quả:** NeuVector phát hiện hành vi đáng ngờ và tạo cảnh báo.
 
 Với kịch bản này, bạn đã trình diễn một câu chuyện DevSecOps hoàn chỉnh từ trái sang phải, kết hợp nhuần nhuyễn yêu cầu của cả hai đề tài.
+
+
+workflows
+
+(Bắt đầu)
+    |
+    V
+[1. Lập trình viên] ----> Chỉnh sửa các file trên máy local:
+    |
+    +---> app/src/main.py         (Mã nguồn ứng dụng web Flask)
+    |
+    +---> app/tests/test_main.py  (Các bài test để kiểm tra main.py)
+    |
+    +---> app/Dockerfile          (Công thức để đóng gói ứng dụng thành Docker image)
+    |
+    +---> kubernetes/deployment.yml (Khai báo cách chạy ứng dụng trên Kubernetes)
+    |
+    +---> kubernetes/network-policy.yml (Định nghĩa tường lửa cho ứng dụng)
+    |
+    +---> .github/workflows/ci-pipeline.yml (Định nghĩa quy trình CI)
+    |
+    +---> .github/workflows/cd-pipeline.yml (Định nghĩa quy trình CD)
+    |
+    V
+[2. Lệnh `git push`] ----> Đẩy toàn bộ thay đổi lên GitHub.
+    |
+    |-----> GitHub Actions phát hiện có push mới và kích hoạt file:
+    |
+    V
+[3. File: .github/workflows/ci-pipeline.yml (Pipeline CI bắt đầu)]
+    |
+    +---> (Build) Sử dụng file [app/Dockerfile] để xây dựng một Docker image.
+    |
+    +---> (Test) Chạy image vừa build và thực thi các test trong [app/tests/test_main.py].
+    |
+    +---> (Scan) Quét mã nguồn và image để tìm lỗ hổng bảo mật.
+    |
+    |-----> NẾU TẤT CẢ THÀNH CÔNG:
+    |       |
+    |       +---> Đẩy Docker image đã được kiểm duyệt lên [Docker Hub].
+    |
+    |-----> NẾU CÓ LỖI (Build/Test/Scan thất bại):
+    |       |
+    |       +---> Dừng toàn bộ quy trình và báo lỗi.
+    |
+    V
+[4. Pipeline CI hoàn thành thành công]
+    |
+    |-----> GitHub Actions phát hiện pipeline CI thành công và kích hoạt file:
+    |
+    V
+[5. File: .github/workflows/cd-pipeline.yml (Pipeline CD bắt đầu)]
+    |
+    +---> Kết nối tới [Cụm Kubernetes] (sử dụng secret KUBE_CONFIG_DATA).
+    |
+    +---> (Deploy) Chạy lệnh `kubectl apply` với các file:
+    |       |
+    |       +---> [kubernetes/deployment.yml] (Để cập nhật phiên bản ứng dụng) 
+                ( Giải thích ngắn gọn về file deployment.yml )
+                //File deployment.yml là một "bản thiết kế" bạn đưa cho Kubernetes, nó khai báo rằng:
+                // 
+                //    "Tôi muốn ứng dụng của tôi được chạy theo cách này: hãy lấy Docker image này, tạo ra 2 bản sao của nó, và mở cổng 5000 để nó có thể nhận traffic."
+                //
+                //    Nó định nghĩa trạng thái mong muốn của ứng dụng, và Kubernetes sẽ tự động làm mọi thứ để đạt được trạng thái đó.)
+    |       |
+    |       +---> [kubernetes/network-policy.yml] (Để áp dụng các quy tắc tường lửa)
+    |
+    V
+[6. Kubernetes Cluster] ----> Tự động kéo image mới nhất từ Docker Hub về và chạy ứng dụng.
+    |
+    V
+(Kết thúc)

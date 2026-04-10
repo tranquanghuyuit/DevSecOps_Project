@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: devsecops-app-network-policy
+spec:
+  # Apply this policy to our application pods
+  podSelector:
+    matchLabels:
+      app: devsecops-app
+  
+  # Define the types of traffic this policy affects
+  policyTypes:
+  - Ingress # Affects incoming traffic
+
+  # Define rules for incoming (Ingress) traffic
+  ingress:
+  - from:
+    # This rule allows traffic from pods that have the label 'app: devsecops-app'.
+    # In a real-world scenario, you would change this to allow traffic only from
+    # your Ingress Controller. For example:
+    # - namespaceSelector:
+    #     matchLabels:
+    #       name: ingress-nginx
+    - podSelector:
+        matchLabels:
+          app: devsecops-app
+    ports:
+    - protocol: TCP
+      port: 5000
