@@ -40,8 +40,8 @@ jobs:
 
       - name: Scan for secrets with Gitleaks
         uses: gitleaks/gitleaks-action@v2
-        with:
-          fail: true # Fail the pipeline if secrets are found
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # - name: Scan application dependencies for vulnerabilities (SCA) with Trivy
       #   uses: aquasecurity/trivy-action@master
