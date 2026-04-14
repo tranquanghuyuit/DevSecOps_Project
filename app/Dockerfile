@@ -1,41 +1,23 @@
-# Stage 1: Build stage - Create a clean venv
-FROM python:3.9-slim as builder
+# Sử dụng image Python chính thức
+FROM python:3.9-slim
 
-# Create a virtual environment
-RUN python -m venv /opt/venv
-
-# Activate the virtual environment and upgrade pip
-ENV PATH="/opt/venv/bin:$PATH"
-RUN pip install --no-cache-dir --upgrade pip
-
-# Copy requirements and install into the venv
+# Tạo và thiết lập thư mục làm việc
 WORKDIR /app
-COPY requirements.txt .
+
+# Sao chép file requirements và cài đặt thư viện
+COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Stage 2: Final stage
-FROM python:3.9-slim
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+# Sao chép mã nguồn từ thư mục 'app/src' vào thư mục làm việc '/app'
+# Điều này sẽ đặt main.py trực tiếp vào /app
+COPY app/src/ .
 
-# Create a non-root user
-RUN useradd --create-home appuser
-WORKDIR /home/appuser
-USER appuser
-
-# Copy the virtual environment from the builder stage
-COPY --from=builder /opt/venv /home/appuser/venv
-
-# Copy the application source code
-COPY . /home/appuser
-
-# Activate the venv for the final command
-ENV PATH="/home/appuser/venv/bin:$PATH"
-
-# Expose the port the app runs on
+# Expose port 5000 để container có thể nhận kết nối
 EXPOSE 5000
 
-# Command to run the application using Gunicorn from the venv
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "src.main:app"]
+# Lệnh để chạy ứng dụng
+# Gunicorn sẽ tìm đối tượng 'app' trong file 'main.py' tại thư mục làm việc
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "main:app"]
 
 
 
