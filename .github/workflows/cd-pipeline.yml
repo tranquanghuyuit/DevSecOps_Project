@@ -12,7 +12,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     # This job only runs if the CI workflow was successful
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
     steps:
       - name: Checkout code
@@ -28,8 +28,9 @@ jobs:
         run: |
           # Apply the deployment manifest to update the application
           kubectl apply -f kubernetes/deployment.yml
+          kubectl apply -f kubernetes/network-policy.yml
 
       - name: Verify deployment
         run: |
           # Wait for the deployment to complete and check its status
-          kubectl rollout status deployment/devsecops-app-deployment
+          kubectl rollout status deployment/ecommerce-backend
